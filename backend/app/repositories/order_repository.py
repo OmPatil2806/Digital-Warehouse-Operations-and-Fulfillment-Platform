@@ -127,13 +127,15 @@ class OrderRepository:
         return self._page(query, order, offset, limit)
 
     def packing_queue(
-        self, *, offset: int, limit: int, statuses: list[str]
+        self, *, offset: int, limit: int, statuses: list[str], order_status: str | None = None
     ) -> tuple[list[PackingTask], int]:
         query = (
             select(PackingTask)
             .join(Order, PackingTask.order_id == Order.id)
             .where(PackingTask.status.in_(statuses))
         )
+        if order_status is not None:
+            query = query.where(Order.status == order_status)
         return self._page(query, [PRIORITY_RANK, Order.created_at, PackingTask.id], offset, limit)
 
     # ------------------------------------------------------------------ shipping

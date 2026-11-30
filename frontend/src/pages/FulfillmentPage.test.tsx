@@ -263,6 +263,10 @@ describe('FulfillmentPage – packing and shipping', () => {
     const ready = await screen.findByRole('table', { name: 'Packed orders' })
     expect(await within(ready).findByText('SO-2026-000005')).toBeInTheDocument()
     expect(within(ready).getByText('1 · 2.000 kg')).toBeInTheDocument()
+    // The server filters what is ready (it used to be filtered here from the oldest
+    // completed tasks, which missed new orders in a busy warehouse).
+    expect(api.listPackingTasks).toHaveBeenCalledWith('ready_to_ship')
+    expect(api.listPackingTasks).not.toHaveBeenCalledWith('completed')
     await user.click(within(ready).getByRole('button', { name: 'Ship SO-2026-000005' }))
     expect(screen.getByRole('dialog', { name: 'Ship order SO-2026-000005' })).toBeInTheDocument()
   })

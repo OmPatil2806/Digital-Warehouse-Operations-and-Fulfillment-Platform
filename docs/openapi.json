@@ -3,7 +3,7 @@
   "info": {
     "title": "Digital Warehouse Operations and Fulfillment Platform",
     "description": "REST API for warehouse operations, order fulfillment and ML insights.",
-    "version": "0.9.0"
+    "version": "1.0.0"
   },
   "paths": {
     "/api/v1/health": {
@@ -6455,12 +6455,15 @@
                 "open",
                 "pending",
                 "in_progress",
-                "completed"
+                "completed",
+                "ready_to_ship"
               ],
               "type": "string",
+              "description": "ready_to_ship = packed, waiting for a carrier",
               "default": "open",
               "title": "Status"
-            }
+            },
+            "description": "ready_to_ship = packed, waiting for a carrier"
           },
           {
             "name": "offset",

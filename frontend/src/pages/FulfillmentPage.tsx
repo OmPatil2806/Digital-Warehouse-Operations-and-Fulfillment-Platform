@@ -230,10 +230,12 @@ function PackingPanel() {
   const open = useApiQuery(fulfillmentKeys.packing('open'), () => listPackingTasks('open'), {
     refetchInterval: 30_000,
   })
-  const done = useApiQuery(fulfillmentKeys.packing('completed'), () =>
-    listPackingTasks('completed'),
+  // Packed orders waiting for a carrier, filtered by the server (all of them, however
+  // many orders were packed and shipped before).
+  const done = useApiQuery(fulfillmentKeys.packing('ready_to_ship'), () =>
+    listPackingTasks('ready_to_ship'),
   )
-  const readyToShip = done.data?.items.filter((t) => t.order.status === 'packed')
+  const readyToShip = done.data?.items
 
   const start = useApiMutation(startPacking, {
     invalidates: INVALIDATES,

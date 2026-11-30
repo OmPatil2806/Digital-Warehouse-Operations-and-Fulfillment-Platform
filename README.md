@@ -4,7 +4,7 @@
 [![Frontend CI](https://github.com/OmPatil2806/Digital-Warehouse-Operations-and-Fulfillment-Platform/actions/workflows/frontend-ci.yml/badge.svg?branch=main)](https://github.com/OmPatil2806/Digital-Warehouse-Operations-and-Fulfillment-Platform/actions/workflows/frontend-ci.yml)
 [![ML CI](https://github.com/OmPatil2806/Digital-Warehouse-Operations-and-Fulfillment-Platform/actions/workflows/ml-ci.yml/badge.svg?branch=main)](https://github.com/OmPatil2806/Digital-Warehouse-Operations-and-Fulfillment-Platform/actions/workflows/ml-ci.yml)
 [![Security](https://github.com/OmPatil2806/Digital-Warehouse-Operations-and-Fulfillment-Platform/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/OmPatil2806/Digital-Warehouse-Operations-and-Fulfillment-Platform/actions/workflows/security.yml)
-![Version](https://img.shields.io/badge/version-v0.9.0-blue)
+![Version](https://img.shields.io/badge/version-v1.0.0-blue)
 ![Python](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)
 ![Node](https://img.shields.io/badge/node-22.22%2B-339933?logo=nodedotjs&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -13,8 +13,8 @@ A full-stack platform that digitises the core operations of a modern distributio
 
 The platform manages products, suppliers, physical storage locations, inventory, customer orders, picking, packing, shipping and returns, and shows the state of the warehouse through role-based dashboards. On top of the operational system, six ML use cases help forecast demand, prevent stockouts, place products intelligently, warn about delayed orders and recommend related products. Every model is compared against a simple baseline.
 
-> **Status:** 🚧 Under active development, built step by step in 10 phases.
-> **Phase 9 (ML application integration) is complete: `v0.9.0`.** See the [Roadmap](#roadmap).
+> **Status:** ✅ Complete: **`v1.0.0`**, built step by step in 10 phases (see the [Roadmap](#roadmap) and the [changelog](CHANGELOG.md)).
+> To try it: [Getting Started](#getting-started), or one command for a demo with trained models: `python scripts/prepare_demo.py` ([demo scenario](docs/demo-scenario.md)).
 
 ---
 
@@ -612,7 +612,7 @@ The forecasts are reliable for planning totals; single product-days remain hard 
 
 ## Roadmap
 
-The project is delivered in **10 phases**. Each phase ends with passing CI and a tagged release.
+The project was delivered in **10 phases**, each ending with passing CI and a version number (`v0.1.0` … `v1.0.0`). What changed in each: [CHANGELOG.md](CHANGELOG.md).
 
 - [x] **Phase 1: Project foundation**: running skeleton of frontend, backend, database and CI (`v0.1.0`) ✅
 - [x] **Phase 2: Authentication & authorization**: secure login and role-based access (`v0.2.0`) ✅
@@ -623,7 +623,7 @@ The project is delivered in **10 phases**. Each phase ends with passing CI and a
 - [x] **Phase 7: Synthetic data platform**: large, realistic, validated two-year dataset generated with one command (`v0.7.0`) ✅
 - [x] **Phase 8: ML experimentation**: baselines and TensorFlow/Keras models trained, compared and registered for all six use cases (`v0.8.0`) ✅
 - [x] **Phase 9: ML application integration**: predictions of the selected models inside the application, with approve/reject, purchase-order drafts and checks against reality (`v0.9.0`) ✅
-- [ ] **Phase 10: Hardening, CI/CD & documentation**: final tested and documented platform (`v1.0.0`) 🚧 *in progress: test coverage in CI (backend 97 %, frontend 92 % of lines), end-to-end business scenarios (`backend/tests/integration/`), whole-app flows (`frontend/tests/`: login, roles, logout, session restore and expiry) a check that every API call of the web app matches a backend route, and the security review ([docs/security.md](docs/security.md): failed-login limit, security headers, strict CORS, clean server errors, security lint rules, weekly dependency audits) done; speed check with the full dataset ([docs/performance.md](docs/performance.md): all 44 page calls within limits on 500,000 orders, e.g. stock history 6 s → 22 ms, order search 1.4 s → 33 ms) done; ML checks and workflows (`scripts/check_models.py` in ML CI: models load, predictions complete and valid; *Train models* workflow started by hand, reports and models as downloads) done; release workflow (*Delivery*: every push builds and smoke-tests the package; a version tag runs all tests and publishes a GitHub Release) done; documentation ([docs/](docs/README.md): user guide, architecture, API with generated endpoint list and OpenAPI file, database with generated diagrams and table reference, ML) done; demo ([docs/demo-scenario.md](docs/demo-scenario.md) and `scripts/prepare_demo.py`: one command for a demo database with linked demo logins and trained, scored and checked models; screenshots; audit-log filters that list every action) done; final release next*
+- [x] **Phase 10: Hardening, CI/CD & documentation**: tests and coverage in CI, security review, speed check on the full dataset, ML checks and training workflow, release package and GitHub Release, documentation, demo (`v1.0.0`) ✅
 
 ---
 
@@ -713,8 +713,6 @@ The project is delivered in **10 phases**. Each phase ends with passing CI and a
 ├── .env.example              # environment template (copy to .env)
 └── LICENSE
 ```
-
-Planned for the rest of Phase 10: the final release (`v1.0.0`).
 
 ---
 

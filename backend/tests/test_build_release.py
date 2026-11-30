@@ -96,3 +96,21 @@ def test_the_web_app_must_be_built_first(release, tmp_path: Path, capsys) -> Non
         release.main(["--frontend-dist", str(tmp_path / "missing"), "--output", str(tmp_path)]) == 1
     )
     assert "npm run build" in capsys.readouterr().err
+
+
+def test_release_notes_start_with_the_changelog_entry(release) -> None:
+    code = next(iter(release.code_versions().values()))
+    notes = release.release_notes(code, release.install_guide(code, "abc1234"))
+    assert notes.startswith(f"## What's new: v{code}:")
+    assert "## Run it" in notes and "## Verify the download" in notes
+    # A version without a changelog entry still gets the install guide.
+    assert release.release_notes("9.9.9", release.install_guide("9.9.9", "x")).startswith("Built ")
+
+
+def test_release_note_links_point_to_the_tagged_files(release) -> None:
+    code = next(iter(release.code_versions().values()))
+    notes = release.release_notes(
+        code, release.install_guide(code, "x"), repo_url="https://github.com/o/r"
+    )
+    assert f"](https://github.com/o/r/blob/v{code}/docs/security.md)" in notes
+    assert "](docs/" not in notes

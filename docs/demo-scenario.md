@@ -55,10 +55,11 @@ In the other window, log in as **staff@example.com**.
 
 - Orders → search the order number → **Create picking route**.
 - Fulfillment → **Picking**: the stops appear as a walking route (farthest racks first,
-  ending at packing). For each stop **Start**, confirm the bin code and the product (as a
-  scanner would), enter the quantity.
-- **Packing & shipping**: **Start packing**, enter parcels and weight, **Pack**, then
-  **Ship** with a carrier. A tracking number is created.
+  ending at packing). **Start** opens the scan dialog: type the bin code and the product
+  code (as a scanner would), check the quantity, **Confirm pick**.
+- **Packing & shipping**: **Start packing**, count each item (the counts must match what
+  was picked), enter parcels and weight, **Packed**. The ship dialog opens next: choose a
+  carrier, **Ship**. A tracking number is created.
 - Back in the customer's window: refresh the order. It is **shipped**, with the carrier
   and tracking number.
 
@@ -76,9 +77,11 @@ Log in as **manager@example.com**.
   order-by date, quantity and the reasons. **Approve** it: "Draft purchase order
   created".
 - **Purchase orders**: open the new draft (supplier and price filled in from the
-  supplier's offer, at least their minimum quantity) → **Send to supplier** → **Receive
-  goods** → choose a bin → **Book into stock**. Stock rises and the low-stock alert
-  closes by itself.
+  supplier's offer, at least their minimum quantity, and a note linking it to the ML
+  recommendation) → **Send to supplier** → **Receive goods** → type a bin code →
+  **Book into stock**. Choose a bulk bin with room: a small picking bin is refused with
+  the reason ("do not fit: needs … cm³"), which is worth showing. Stock rises, and a
+  low-stock alert closes by itself once the product is above its minimum.
 - **A product page** (click the product): stock per bin, the 30-day **demand forecast**
   with its likely range, the movement class, and **frequently bought together**.
 - **ML insights → Models**: the model of each use case and its test result, and

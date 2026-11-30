@@ -213,3 +213,37 @@ def test_unknown_orders_and_retrying_reservations(client: TestClient, warehouse:
     # A fully reserved order is not waiting for stock any more.
     again = client.post(f"{API}/orders/{order_id}/reserve", headers=w.manager)
     assert again.status_code == 409 and "wait for stock" in again.json()["detail"]
+
+
+def test_ready_to_ship_lists_every_packed_order_however_many_were_shipped(
+    client: TestClient, warehouse: Warehouse
+):
+    """Found in the final demo check: the page listed the oldest completed packing tasks
+    and kept the packed ones, so on a busy warehouse a newly packed order never showed."""
+    w = warehouse
+    receive(client, w, w.laptop, 6)
+    receive(client, w, w.mouse, 9)
+    orders = [place_order(client, w)["id"] for _ in range(3)]
+    for order_id in orders:
+        pick_and_pack(client, w, order_id)
+    for order_id in orders[:2]:  # the two oldest leave; the newest waits for a carrier
+        ok(
+            client.post(
+                f"{API}/shipments",
+                json={"order_id": order_id, "carrier_id": w.carrier},
+                headers=w.staff,
+            ),
+            201,
+        )
+    oldest_done = ok(
+        client.get(
+            f"{API}/packing-tasks", params={"status": "completed", "limit": 1}, headers=w.staff
+        )
+    )
+    assert oldest_done["items"][0]["order"]["status"] == "shipped"  # what the page used to see
+    ready = ok(
+        client.get(
+            f"{API}/packing-tasks", params={"status": "ready_to_ship", "limit": 1}, headers=w.staff
+        )
+    )
+    assert ready["total"] == 1 and ready["items"][0]["order"]["id"] == orders[2]

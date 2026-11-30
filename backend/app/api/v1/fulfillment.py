@@ -8,6 +8,7 @@ from app.api.deps import DbSession
 from app.api.v1.access import WarehouseReader
 from app.core.permissions import require_roles
 from app.models.fulfillment import PackingTask, PackingTaskStatus, PickingTaskStatus
+from app.models.order import OrderStatus
 from app.models.user import RoleName
 from app.repositories.order_repository import OrderRepository
 from app.schemas.fulfillment import (
@@ -123,17 +124,24 @@ def complete_picking(
 def list_packing_tasks(
     db: DbSession,
     status_: Annotated[
-        Literal["open", "pending", "in_progress", "completed"], Query(alias="status")
+        Literal["open", "pending", "in_progress", "completed", "ready_to_ship"],
+        Query(alias="status", description="ready_to_ship = packed, waiting for a carrier"),
     ] = OPEN,
     offset: Annotated[int, Query(ge=0)] = 0,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
 ) -> PackingTaskPage:
-    statuses = (
-        [PackingTaskStatus.PENDING.value, PackingTaskStatus.IN_PROGRESS.value]
-        if status_ == OPEN
-        else [status_]
+    order_status = None
+    if status_ == OPEN:
+        statuses = [PackingTaskStatus.PENDING.value, PackingTaskStatus.IN_PROGRESS.value]
+    elif status_ == "ready_to_ship":
+        # Filtered here, not in the browser: a busy warehouse has many thousands of
+        # completed packing tasks, and the few waiting for a carrier must all be listed.
+        statuses, order_status = [PackingTaskStatus.COMPLETED.value], OrderStatus.PACKED.value
+    else:
+        statuses = [status_]
+    items, total = OrderRepository(db).packing_queue(
+        offset=offset, limit=limit, statuses=statuses, order_status=order_status
     )
-    items, total = OrderRepository(db).packing_queue(offset=offset, limit=limit, statuses=statuses)
     return PackingTaskPage(
         items=[packing_response(t) for t in items], total=total, offset=offset, limit=limit
     )

@@ -123,12 +123,34 @@ Not included: databases, trained models (`ml/artifacts/`), and `.env`.
 """
 
 
+def release_notes(
+    version: str, guide: str, root: Path = PROJECT_ROOT, repo_url: str | None = None
+) -> str:
+    """The GitHub Release text: the version's changelog entry, then the install guide.
+    With `repo_url`, links to project files point to them at this version's tag (a
+    relative link would not work on the release page)."""
+    changelog = root / "CHANGELOG.md"
+    entry = ""
+    if changelog.is_file():
+        sections = changelog.read_text(encoding="utf-8").split("\n## ")
+        entry = next((s for s in sections[1:] if s.startswith(f"v{version}:")), "")
+    if entry:
+        title, _, body = entry.partition("\n")
+        entry = f"## What's new: {title.strip()}\n{body.strip()}\n\n"
+    notes = entry + guide.split("\n", 1)[1].lstrip()  # the guide without its title
+    if repo_url:
+        base = f"{repo_url.rstrip('/')}/blob/v{version}/"
+        notes = re.sub(r"\]\((?!https?://|#)([^)]+)\)", lambda m: f"]({base}{m.group(1)})", notes)
+    return notes
+
+
 def build(
     version: str | None,
     *,
     output: Path,
     frontend_dist: Path,
     root: Path = PROJECT_ROOT,
+    repo_url: str | None = None,
 ) -> Path:
     resolved = resolve_version(version, root)
     if not (frontend_dist / "index.html").is_file():
@@ -155,6 +177,10 @@ def build(
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
     (output / "SHA256SUMS").write_text(f"{digest}  {archive.name}\n", encoding="utf-8")
     (output / "INSTALL.md").write_text(install_guide(resolved, commit or "unknown"), "utf-8")
+    (output / "RELEASE_NOTES.md").write_text(
+        release_notes(resolved, install_guide(resolved, commit or "unknown"), root, repo_url),
+        "utf-8",
+    )
     return archive
 
 
@@ -163,9 +189,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--version", help="release version such as v1.0.0 (default: snapshot)")
     parser.add_argument("--output", type=Path, default=PROJECT_ROOT / "dist")
     parser.add_argument("--frontend-dist", type=Path, default=PROJECT_ROOT / "frontend" / "dist")
+    parser.add_argument(
+        "--repo-url", help="for links in the release notes, e.g. https://github.com/o/r"
+    )
     args = parser.parse_args(argv)
     try:
-        archive = build(args.version, output=args.output, frontend_dist=args.frontend_dist)
+        archive = build(
+            args.version,
+            output=args.output,
+            frontend_dist=args.frontend_dist,
+            repo_url=args.repo_url,
+        )
     except ReleaseError as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1

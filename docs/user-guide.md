@@ -64,11 +64,13 @@ You only ever see your own orders, shipments and returns.
 **Pick and pack**: on a reserved order's page, **Create picking route**; then
 Fulfillment.
 1. **Picking**: the queue lists the stops of each order as a walking route (farthest
-   racks first). **Start**, go to the bin, confirm the bin code and the product, enter
-   the quantity found (a short pick asks for a reason).
-2. **Packing & shipping**: **Start packing**, check the items, enter parcels and weight,
-   **Pack**; then **Ship** with the carrier (a tracking number is created if you leave it
-   empty).
+   racks first). **Start** opens the scan dialog: go to the bin, type or scan the bin
+   code and the product, enter the quantity found (a short pick asks for a reason),
+   **Confirm pick**.
+2. **Packing & shipping**: **Start packing**, count each item (the counts must match
+   what was picked), enter parcels and weight, **Packed**. The ship dialog opens next:
+   choose the carrier and **Ship** (a tracking number is created if you leave it empty).
+   Packed orders that wait for a carrier are listed under **Ready to ship**.
 
 **Track parcels**: Shipments → open a shipment → add tracking events (in transit, out
 for delivery, delayed, delivered). A delayed event raises an alert; delivery resolves it.

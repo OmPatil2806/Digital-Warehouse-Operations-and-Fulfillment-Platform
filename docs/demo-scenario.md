@@ -30,8 +30,8 @@ try the clicks.
 
 ### 1. The problem (1 minute)
 
-On the README: the problems the platform addresses (P1 to P8) and the architecture
-diagram in [architecture.md](architecture.md). Say: "a digital warehouse from goods
+On the README: the highlights, the ML results table and the architecture diagram
+(more in [architecture.md](architecture.md)). Say: "a digital warehouse from goods
 receipt to shipment, with six ML models that help decide, each compared with a simple
 baseline."
 

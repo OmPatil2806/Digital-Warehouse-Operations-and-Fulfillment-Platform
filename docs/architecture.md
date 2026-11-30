@@ -117,6 +117,13 @@ See [database.md](database.md) for the design rules and every table.
 | Train models | full training run, started by hand; reports and models as downloads |
 | Delivery | builds and smoke-tests the release package; on a version tag runs all tests and publishes the GitHub Release |
 
+**Releases**: pushing a version tag (`git tag -a v1.0.0 -m "Version 1.0.0"`, then
+`git push origin v1.0.0`) runs every test suite, checks that the tag matches the version
+in the code, builds and smoke-tests `warehouse-platform-<version>.zip` (the project, the
+built web app, `INSTALL.md` and `SHA256SUMS`; no databases, `.env` or trained models) and
+publishes it as a GitHub Release. To build it locally: `cd frontend; npm run build`, then
+`python scripts/build_release.py`.
+
 Security and speed are documented in [security.md](security.md) and
 [performance.md](performance.md).
 

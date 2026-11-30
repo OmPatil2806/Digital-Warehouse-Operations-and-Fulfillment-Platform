@@ -32,6 +32,8 @@ flowchart LR
 On GitHub, the *Train models* workflow (Actions tab) runs the same steps and keeps the
 reports and models as downloads.
 
+On the full dataset the whole run took about an hour on a 4-core CPU (no GPU): demand 16 min, reorder 8, movement 2, slotting 2, delay 5, recommendation 24.
+
 ## How models are compared
 
 - **Chronological split**: train on the first 580 days, tune on the next 60
@@ -144,6 +146,21 @@ backend only reads the prediction tables (`demand_forecasts`, `reorder_recommend
 with its `scored_at` and `as_of`; the application shows the run with the latest
 `as_of`, so a backtest never replaces the current predictions. Decisions on reorder and
 slotting recommendations are recorded on the rows and in the audit log.
+
+### Where each prediction appears
+
+| Where | What | Who |
+|-------|------|-----|
+| Dashboard | Predicted stockouts, high-risk deliveries, demand of the next 7/30 days with the latest forecast error, slotting moves | Manager |
+| ML insights → Reorder | Products likely to run out within 14 days: risk, order-by date, quantity, reasons; **approving drafts a purchase order** for the default (or preferred) supplier, at least its minimum quantity | Manager decides, staff reads |
+| ML insights → Slotting | Better bins, biggest picking-time saving first (zone, weight and volume rules kept); approve or reject | Manager decides, staff reads |
+| ML insights → Delay risk | Shipments on their way, most likely to be late first, with reasons | Manager, staff |
+| ML insights → Movement | Fast, medium and slow movers and their share of picks | Manager, staff |
+| ML insights → Models | The model in use per use case and its test result; **predictions vs reality** | Manager, staff |
+| Product page | 30-day demand forecast with its likely range, movement class, frequently bought together | Warehouse roles (related products for everyone) |
+| Order page | Delivery risk while the parcel is on its way | Warehouse roles |
+
+Every approve and reject is recorded in the audit log. A product without a supplier cannot be approved for reordering: nothing is saved and the reason is shown.
 
 The detailed comparison of every model is in `ml/evaluation/reports/` (one report per
 use case and `overview.md`).
